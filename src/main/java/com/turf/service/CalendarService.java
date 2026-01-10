@@ -5,7 +5,7 @@ import com.google.api.services.calendar.model.Event;
 import com.turf.DTO.EventDTO;
 import com.turf.DTO.EventRequestDTO;
 import com.turf.DTO.EventResponseDTO;
-import com.turf.repositories.CalenderRepository;
+import com.turf.repositories.CalendarRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,17 +20,17 @@ import java.util.stream.Collectors;
 
 @Service
 public class CalendarService {
-    CalenderRepository calenderRepository;
+    private final CalendarRepository calendarRepository;
     private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
 
     @Autowired
-    CalendarService(CalenderRepository calenderRepository) {
-        this.calenderRepository = calenderRepository;
+    CalendarService(CalendarRepository calendarRepository) {
+        this.calendarRepository = calendarRepository;
     }
 
 
     public List<EventDTO> getBookedSlotsByDate(LocalDate date) {
-        List<Event> events = calenderRepository.getEventsByDate(date);
+        List<Event> events = calendarRepository.getEventsByDate(date);
 
         return events.stream()
                 .map(this::convertToEventDTO)
@@ -72,13 +72,13 @@ public class CalendarService {
         String endDateTime = normalizeToIst(eventRequestDTO.getEndDateTime());
 
         EventResponseDTO response = new EventResponseDTO();
-        if(!calenderRepository.isSlotFree(startDateTime, endDateTime)) {
+        if(!calendarRepository.isSlotFree(startDateTime, endDateTime)) {
             response.setSuccess(Boolean.FALSE);
             response.setMessage("The selected time slot is already booked. Please choose a different slot.");
             return response;
         }
 
-        String eventId = calenderRepository.createEvent(name, phoneNumber, startDateTime, endDateTime);
+        String eventId = calendarRepository.createEvent(name, phoneNumber, startDateTime, endDateTime);
         response.setEventId(eventId);
         response.setMessage("Event created");
         response.setSuccess(Boolean.TRUE);
@@ -107,6 +107,6 @@ public class CalendarService {
     }
 
     public void deleteEvent(String eventId) {
-        calenderRepository.deleteEvent(eventId);
+        calendarRepository.deleteEvent(eventId);
     }
 }

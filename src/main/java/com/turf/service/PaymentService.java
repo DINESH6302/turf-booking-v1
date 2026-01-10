@@ -14,15 +14,21 @@ public class PaymentService {
     private RazorpayClient client;
 
     public String createOrder(int amountInRupees) throws RazorpayException {
+        if (amountInRupees <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
         JSONObject options = new JSONObject();
+
+        // Generate a unique receipt ID to avoid duplicate receipt errors
+        String receiptId = "txn_" + System.currentTimeMillis();
 
         // Amount in paise (100 paise = 1 Rupee)
         options.put("amount", amountInRupees * 100);
         options.put("currency", "INR");
-        options.put("receipt", "txn_123456");
+        options.put("receipt", receiptId);
         options.put("payment_capture", 1); // 1 = Automatic capture
 
         Order order = client.orders.create(options);
-        return order.toString(); // Returns the JSON order details (id, amount, etc.)
+        return order.toString();
     }
 }

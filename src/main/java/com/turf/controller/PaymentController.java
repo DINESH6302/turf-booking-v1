@@ -1,5 +1,6 @@
 package com.turf.controller;
 
+import com.razorpay.RazorpayException;
 import com.razorpay.Utils;
 import com.turf.DTO.OrderRequestDTO;
 import com.turf.DTO.VerifyOrderRequestDTO;
@@ -17,16 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/v1/turf/payment")
-@CrossOrigin
+@CrossOrigin(origins = {"https://www.turfcorner.in", "http://localhost:3000" })
 public class PaymentController {
 
-    @Value("${razorpay.key.secret}")
-    private String keySecret;
-    private PaymentService paymentService;
+    private final String keySecret;
+    private final PaymentService paymentService;
 
     @Autowired
-    PaymentController(PaymentService paymentService) {
+    PaymentController(PaymentService paymentService, @Value("${razorpay.key.secret}") String keySecret) {
         this.paymentService = paymentService;
+        this.keySecret = keySecret;
     }
 
     @PostMapping("/order")
@@ -36,9 +37,9 @@ public class PaymentController {
             String orderResponse = paymentService.createOrder(amount);
 
             return ResponseEntity.ok(orderResponse);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).body("Error creating order");
+        } catch (RazorpayException e) {
+            System.out.println("Exception in creating order: " + e.getMessage());
+            return ResponseEntity.status(500).body("Error creating order.");
         }
     }
 
@@ -66,7 +67,7 @@ public class PaymentController {
 
             responseDTO.setSuccess(Boolean.FALSE);
             responseDTO.setMessage("Internal Server Error");
-            return ResponseEntity.status(400).body(responseDTO);
+            return ResponseEntity.status(500).body(responseDTO);
         }
     }
 }

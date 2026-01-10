@@ -7,6 +7,8 @@ import com.google.api.services.calendar.model.Event;
 import com.google.api.services.calendar.model.EventDateTime;
 import com.google.api.services.calendar.model.Events;
 import com.turf.config.CalendarConfig;
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
@@ -18,10 +20,10 @@ import java.util.Date;
 import java.util.List;
 
 @Repository
-public class CalenderRepository {
-    private static Calendar service;
+public class CalendarRepository {
+    private Calendar service;
 
-    public CalenderRepository() {
+    public CalendarRepository() {
         if (service == null) {
             service = CalendarConfig.getCalendarService();
         }
@@ -98,7 +100,7 @@ public class CalenderRepository {
             // Execute the insert
             Event createdEvent = null;
             createdEvent = service.events().insert("primary", event).execute();
-            System.out.printf("Event created: %s\n", createdEvent.getHtmlLink());
+            System.out.printf("Event created: %s\n", createdEvent.getSummary());
             return createdEvent.getId();
         } catch (IOException e) {
             throw new RuntimeException(e);
