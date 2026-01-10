@@ -23,7 +23,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"https://www.turfcorner.in", "http://localhost:3000"})
 @RequestMapping("/v1/turf")
 public class BookingController {
     CalendarService calenderService;
@@ -52,13 +52,14 @@ public class BookingController {
        EventResponseDTO response = calenderService.createEvent(eventRequestDTO);
 
        if(!response.getSuccess()) {
-           return ResponseEntity.status(208).body(response);
+           return ResponseEntity.status(409).body(response);
        }
        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/events")
-    public void deleteEvent(@RequestParam String eventId) {
+    public ResponseEntity<Void> deleteEvent(@RequestParam String eventId) {
         calenderService.deleteEvent(eventId);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class VerifyOrderRequestDTO {
-    private String orderId;
-    private String paymentId;
-    private String signature;
+    private String razorpay_order_id;
+    private String razorpay_payment_id;
+    private String razorpay_signature;
 }

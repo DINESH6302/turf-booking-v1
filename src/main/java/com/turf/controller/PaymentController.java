@@ -3,6 +3,7 @@ package com.turf.controller;
 import com.razorpay.Utils;
 import com.turf.DTO.OrderRequestDTO;
 import com.turf.DTO.VerifyOrderRequestDTO;
+import com.turf.DTO.VerifyOrderResponseDTO;
 import com.turf.service.PaymentService;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,23 +43,30 @@ public class PaymentController {
     }
 
     @PostMapping("/verify-payment")
-    public ResponseEntity<String> verifyPayment(@RequestBody VerifyOrderRequestDTO verifyOrderRequestDTO) {
+    public ResponseEntity<VerifyOrderResponseDTO> verifyPayment(@RequestBody VerifyOrderRequestDTO verifyOrderRequestDTO) {
+        VerifyOrderResponseDTO responseDTO = new VerifyOrderResponseDTO();
         try {
             JSONObject options = new JSONObject(verifyOrderRequestDTO);
-
-            // This utility method verifies the signature using your Secret
             boolean isValid = Utils.verifyPaymentSignature(options, keySecret);
 
+            responseDTO.setOrderId(verifyOrderRequestDTO.getRazorpay_order_id());
+
             if (isValid) {
-                // TODO: Update your database (mark appointment as booked)
-                return ResponseEntity.ok("Payment Successful");
+                responseDTO.setSuccess(Boolean.TRUE);
+                responseDTO.setMessage("Payment Successful");
+                return ResponseEntity.ok(responseDTO);
             } else {
-                return ResponseEntity.status(400).body("Payment Verification Failed");
+                responseDTO.setSuccess(Boolean.FALSE);
+                responseDTO.setMessage("Payment Failed");
+                return ResponseEntity.status(400).body(responseDTO);
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).body("Internal Server Error");
+            System.out.println("Exception in verifying payment: " + e.getMessage());
+
+            responseDTO.setSuccess(Boolean.FALSE);
+            responseDTO.setMessage("Internal Server Error");
+            return ResponseEntity.status(400).body(responseDTO);
         }
     }
 }
