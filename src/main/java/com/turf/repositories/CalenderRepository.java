@@ -29,13 +29,16 @@ public class CalenderRepository {
 
     public List<Event> getEventsByDate(LocalDate date) {
         try {
+            // Use Asia/Kolkata to match the timezone used for creating events
+            ZoneId zoneId = ZoneId.of("Asia/Kolkata");
+
             // 1. Set Start Time: The given date at 00:00:00
             LocalDateTime startOfDay = date.atStartOfDay();
-            DateTime minTime = new DateTime(Date.from(startOfDay.atZone(ZoneId.systemDefault()).toInstant()));
+            DateTime minTime = new DateTime(Date.from(startOfDay.atZone(zoneId).toInstant()));
 
             // 2. Set End Time: The given date at 23:59:59
             LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
-            DateTime maxTime = new DateTime(Date.from(endOfDay.atZone(ZoneId.systemDefault()).toInstant()));
+            DateTime maxTime = new DateTime(Date.from(endOfDay.atZone(zoneId).toInstant()));
 
             System.out.println("Fetching events for: " + date);
 
@@ -46,7 +49,7 @@ public class CalenderRepository {
                     .setOrderBy("startTime")
                     .setSingleEvents(true)
                     .execute();
-            isSlotFree("2026-01-09T10:00:00.000+05:30", "2026-01-09T11:30:00.000+05:30");
+
            return events.getItems();
         } catch (IOException e) {
             throw new RuntimeException(e);

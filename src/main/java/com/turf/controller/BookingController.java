@@ -24,7 +24,7 @@ import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/api/v1/turf")
+@RequestMapping("/v1/turf")
 public class BookingController {
     CalendarService calenderService;
 

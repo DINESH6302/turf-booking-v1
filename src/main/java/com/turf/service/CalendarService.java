@@ -6,16 +6,24 @@ import com.turf.DTO.EventDTO;
 import com.turf.DTO.EventRequestDTO;
 import com.turf.DTO.EventResponseDTO;
 import com.turf.repositories.CalenderRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 public class CalendarService {
     CalenderRepository calenderRepository;
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
 
+    @Autowired
     CalendarService(CalenderRepository calenderRepository) {
         this.calenderRepository = calenderRepository;
     }
@@ -42,18 +50,26 @@ public class CalendarService {
             endDateTime = event.getEnd().getDate();
         }
 
-        // Extract time in HH:mm:ss format
-        String startTime = startDateTime.toStringRfc3339().substring(11, 19);
-        String endTime = endDateTime.toStringRfc3339().substring(11, 19);
+        // Convert to IST and format
+        String startTime = formatToIstTime(startDateTime);
+        String endTime = formatToIstTime(endDateTime);
 
         return new EventDTO(event.getSummary(), startTime, endTime);
+    }
+
+    private String formatToIstTime(DateTime dateTime) {
+        long millis = dateTime.getValue();
+        ZonedDateTime zdt = Instant.ofEpochMilli(millis).atZone(IST_ZONE);
+        return zdt.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
     }
 
     public synchronized EventResponseDTO createEvent(EventRequestDTO eventRequestDTO) {
         String name = eventRequestDTO.getName();
         String phoneNumber = eventRequestDTO.getPhoneNumber();
-        String startDateTime = eventRequestDTO.getStartDateTime();
-        String endDateTime = eventRequestDTO.getEndDateTime();
+
+        // Ensure inputs are treated as IST
+        String startDateTime = normalizeToIst(eventRequestDTO.getStartDateTime());
+        String endDateTime = normalizeToIst(eventRequestDTO.getEndDateTime());
 
         EventResponseDTO response = new EventResponseDTO();
         if(!calenderRepository.isSlotFree(startDateTime, endDateTime)) {
@@ -68,6 +84,26 @@ public class CalendarService {
         response.setSuccess(Boolean.TRUE);
 
         return response;
+    }
+
+    private String normalizeToIst(String dateTimeStr) {
+        // Assume input is like "2026-03-05T00:00:00" (Local) or has offset.
+        // If it parses as LocalDateTime, attach IST.
+        try {
+            LocalDateTime ldt = LocalDateTime.parse(dateTimeStr);
+            ZonedDateTime zdt = ldt.atZone(IST_ZONE);
+            return zdt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        } catch (Exception e) {
+            // If it fails, maybe it already has offset or is different format.
+            // Try parsing as ZonedDateTime
+            try {
+                ZonedDateTime zdt = ZonedDateTime.parse(dateTimeStr);
+                return zdt.withZoneSameInstant(IST_ZONE).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+            } catch (Exception e2) {
+                // Fallback: return usage as is, let repository handle or fail
+                return dateTimeStr;
+            }
+        }
     }
 
     public void deleteEvent(String eventId) {
