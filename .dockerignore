@@ -1,0 +1,15 @@
+# Ignore common files/dirs to speed builds
+target
+.build
+.gradle
+.gradle-cache
+.gradle/
+.vscode/
+.idea/
+*.iml
+.git
+.gitignore
+node_modules
+.DS_Store
+*.log
+
