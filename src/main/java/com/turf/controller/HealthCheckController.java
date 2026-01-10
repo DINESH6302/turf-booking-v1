@@ -13,6 +13,7 @@ public class HealthCheckController {
 
     @RequestMapping(value = "/health", method = RequestMethod.HEAD)
     public ResponseEntity<Void> healthCheck() {
+        System.out.println("---------- HEALTH CHECK ----------");
         return ResponseEntity.ok().build();
     }
 }
